@@ -31,21 +31,22 @@ function rec(d){if(!D.log[d])D.log[d]={};return D.log[d];}
 
 /* ====== 소리 · 진동 ====== */
 let AC=null;
-function tone(f,dur,delay){
+const VOL=.7;
+function tone(f,dur,delay,vol){
   try{
     AC=AC||new (window.AudioContext||window.webkitAudioContext)();
     if(AC.state==='suspended')AC.resume();
     const o=AC.createOscillator(),g=AC.createGain(),t0=AC.currentTime+(delay||0);
     o.type='sine';o.frequency.value=f;
     g.gain.setValueAtTime(.0001,t0);
-    g.gain.exponentialRampToValueAtTime(.3,t0+.02);
+    g.gain.exponentialRampToValueAtTime(vol||VOL,t0+.02);
     g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
     o.connect(g);g.connect(AC.destination);o.start(t0);o.stop(t0+dur+.05);
   }catch(e){}
 }
-function beep(){tone(880,.18);tone(1175,.22,.16);if(navigator.vibrate)navigator.vibrate([120,60,120]);}
-function fanfare(){[523,659,784,1047].forEach((f,i)=>tone(f,.26,i*.13));if(navigator.vibrate)navigator.vibrate([90,50,90,50,220]);}
-function halfBell(){tone(520,.14);tone(520,.14,.2);if(navigator.vibrate)navigator.vibrate([70,70,70]);}
+function beep(){tone(880,.22);tone(1175,.26,.18);if(navigator.vibrate)navigator.vibrate([150,70,150]);}
+function fanfare(){[523,659,784,1047].forEach((f,i)=>tone(f,.28,i*.13));if(navigator.vibrate)navigator.vibrate([90,50,90,50,220]);}
+function halfBell(){tone(620,.2);tone(620,.2,.25);if(navigator.vibrate)navigator.vibrate([90,90,90]);}
 
 /* ====== 화면 꺼짐 방지 ====== */
 let WL=null;
@@ -138,7 +139,7 @@ function startPlan(p){
   if(!p||!p.list||!p.list.length)return;
   T.list=p.list;T.i=0;T.title=p.title;
   $('tm').classList.add('on');
-  tone(660,.12);keepAwake();loadStep();
+  tone(660,.14);keepAwake();loadStep();
 }
 function loadStep(){
   clearInterval(T.int);
@@ -170,7 +171,7 @@ function tick(){
   if(!T.run)return;
   T.left--;
   if(!T.half&&T.tot>=20&&T.left<=Math.floor(T.tot/2)){T.half=true;halfBell();}
-  if(T.left>0&&T.left<=3)tone(700,.07);
+  if(T.left>0&&T.left<=3)tone(700,.09);
   if(T.left<=0){clearInterval(T.int);beep();T.i++;setTimeout(loadStep,350);return;}
   paint();
 }
@@ -279,7 +280,7 @@ function spin(){
   const win=pickReward(); let i=0;
   const t=setInterval(()=>{
     el.textContent=REWARDS[Math.floor(Math.random()*REWARDS.length)].n;
-    tone(1000,.04);
+    tone(1000,.05,0,.35);
     if(++i>13){
       clearInterval(t);
       el.textContent='🎉 '+win;
