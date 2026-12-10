@@ -45,6 +45,7 @@ function tone(f,dur,delay){
 }
 function beep(){tone(880,.18);tone(1175,.22,.16);if(navigator.vibrate)navigator.vibrate([120,60,120]);}
 function fanfare(){[523,659,784,1047].forEach((f,i)=>tone(f,.26,i*.13));if(navigator.vibrate)navigator.vibrate([90,50,90,50,220]);}
+function halfBell(){tone(520,.14);tone(520,.14,.2);if(navigator.vibrate)navigator.vibrate([70,70,70]);}
 
 /* ====== 화면 꺼짐 방지 ====== */
 let WL=null;
@@ -124,7 +125,7 @@ function checkDexDone(){
 }
 
 /* ====== 타이머 ====== */
-let T={list:[],i:0,left:0,tot:0,run:false,int:null,manual:false,title:''};
+let T={list:[],i:0,left:0,tot:0,run:false,int:null,manual:false,title:'',half:false};
 function secOf(t){
   if(!t)return 0;
   const s=String(t); let v=0;
@@ -150,12 +151,12 @@ function loadStep(){
   $('tNext').textContent=nx?('다음 ▸ '+nx.n):'마지막이에요';
   const s=secOf(e.t);
   if(s>0){
-    T.manual=false;T.tot=s;T.left=s;T.run=true;
+    T.manual=false;T.tot=s;T.left=s;T.run=true;T.half=false;
     $('tPause').textContent='일시정지';
     paint();
     T.int=setInterval(tick,1000);
   }else{
-    T.manual=true;T.run=false;T.tot=0;T.left=0;
+    T.manual=true;T.run=false;T.tot=0;T.left=0;T.half=true;
     $('tTime').textContent=e.t||'—';
     $('tRing').style.setProperty('--p',100);
     $('tPause').textContent='다 했어요 ▸';
@@ -168,6 +169,7 @@ function paint(){
 function tick(){
   if(!T.run)return;
   T.left--;
+  if(!T.half&&T.tot>=20&&T.left<=Math.floor(T.tot/2)){T.half=true;halfBell();}
   if(T.left>0&&T.left<=3)tone(700,.07);
   if(T.left<=0){clearInterval(T.int);beep();T.i++;setTimeout(loadStep,350);return;}
   paint();
